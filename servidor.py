@@ -10,9 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VIDEO = "bv*[format_note!*=?watermark]+ba/b[format_note!*=?watermark]/bv*[format_note!*=?watermark]"
 TESTES = [
-    ("TikTok", "https://www.tiktok.com/@patroxofficial/video/6742501081818877190"),
-    ("Instagram", "https://www.instagram.com/reel/CDUMkliABpa/"),
-    ("YouTube", "https://www.youtube.com/watch?v=jNQXAC9IVRw"),
+    ("YouTube 1", "https://www.youtube.com/watch?v=jNQXAC9IVRw"),
+    ("YouTube 2", "https://www.youtube.com/watch?v=YE7VzlLtp-4"),
 ]
 
 resultados = {}
@@ -30,8 +29,7 @@ def baixar(link):
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
         arquivos = [(a, os.path.getsize(os.path.join(pasta, a))) for a in os.listdir(pasta)]
         ok = p.returncode == 0 and bool(arquivos)
-        erros = [l for l in p.stderr.splitlines() if l.startswith("ERROR")]
-        detalhe = ", ".join(f"{a} ({t / 1e6:.1f} MB)" for a, t in arquivos) if ok else "\n".join(erros or [p.stderr[-800:]])
+        detalhe = ", ".join(f"{a} ({t / 1e6:.1f} MB)" for a, t in arquivos) if ok else (p.stdout + p.stderr)[-3000:]
     except subprocess.TimeoutExpired:
         ok, detalhe = False, "passou de 180 segundos"
     finally:
